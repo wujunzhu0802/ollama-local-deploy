@@ -6,3 +6,5 @@ _downloads/
 __pycache__/
 *.pyc
 ~$*.docx
+_run_commands.cmd
+_commands_done.flag

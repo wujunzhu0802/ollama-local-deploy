@@ -120,6 +120,10 @@ input.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 });
 checkStatus();
+// ?auto=1 starts the demo conversation automatically (reproducible screenshot)
+if (new URLSearchParams(location.search).get('auto') === '1') {
+  setTimeout(sendMessage, 1800);
+}
 </script>
 </body>
 </html>
