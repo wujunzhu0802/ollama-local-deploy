@@ -86,7 +86,7 @@ async function sendMessage() {
     const resp = await fetch('/api/chat', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({model: 'qwen3.5:4b', messages: messages, stream: true})
+      body: JSON.stringify({model: 'qwen3.5:4b', messages: messages, stream: true, think: false})
     });
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();

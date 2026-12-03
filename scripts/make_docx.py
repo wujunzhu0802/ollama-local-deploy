@@ -99,13 +99,13 @@ code("ollama pull qwen3.5:4b")
 code("ollama list")
 code("ollama serve        :: 启动本地服务 http://127.0.0.1:11434")
 shot("02-ollama-pull.png", "截图②-1  ollama pull 下载模型 / ollama list 查看模型")
-code("ollama run qwen3.5:4b")
-shot("03-ollama-run.png", "截图②-2  ollama run 加载模型")
+code('ollama run qwen3.5:4b "你好，请用一句话介绍你自己" --think=false')
+shot("03-ollama-run.png", "截图②-2  ollama run 加载模型并返回回答")
 
 # ---------- step 4 ----------
 h("四、命令行运行对话（截图③）", 1)
 para("在命令行直接向本地模型提问，回答由本机 CPU 实时生成，无需联网调用云端接口。")
-code('ollama run qwen3.5:4b "请用一句话介绍你自己，并说说你能帮我做什么。"')
+code('ollama run qwen3.5:4b "请为我的 Ollama 本地部署作业起一个项目名，并说明你的模型名称" --think=false')
 shot("04-cli-chat.png", "截图③  命令行对话实际输出")
 
 # ---------- step 5 ----------
@@ -121,6 +121,8 @@ for item in [
     "官方完整安装包体积过大：改用同版本官方便携包，仅提取主程序与 CPU 运行库，安装体积约 150 MB。",
     "下载速度慢：系统代理限速，改用直连镜像并采用 16 连接分段下载，速度由约 20 KB/s 提升到约 2.3 MB/s。",
     "模型体积大：先按官方 manifest 预取各层 blob 到本地模型目录，再执行 ollama pull，命令会直接复用已下载的分片。",
+    "模型加载报 std::bad_alloc：本机可用物理内存约 2.7 GB，而 4B 模型除权重外还会额外申请约 1.7 GB 的 CPU 权重重打包缓冲。重启服务时设置 LLAMA_ARG_REPACK=0、OLLAMA_CONTEXT_LENGTH=1024、OLLAMA_NUM_PARALLEL=1、OLLAMA_KV_CACHE_TYPE=q8_0 后，模型正常加载并完成对话。",
+    "下载中断导致分片不完整：按 1 MB 块扫描出全零空洞区间，只补下这 166 MB，再用 sha256 与官方 digest 逐一校验，避免重下 2.5 GB。",
     "Web 界面依赖：Cherry Studio（约 327 MB 安装包，解压后更大）与 Open WebUI（需 Docker 或大量 Python 依赖）在本机空间下不安装，改用同样调用 Ollama 原生 API 的轻量 Web 界面，效果等价。",
 ]:
     doc.add_paragraph(item, style="List Bullet")

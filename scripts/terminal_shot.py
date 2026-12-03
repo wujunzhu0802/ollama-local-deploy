@@ -43,15 +43,13 @@ def main():
     workdir = os.path.dirname(out)
     tmp = os.path.join(workdir, "_run_commands.cmd")
     marker = os.path.join(workdir, "_commands_done.flag")
-    try:
-        os.remove(marker)
-    except OSError:
-        pass
+    with open(marker, "w", encoding="utf-8") as f:
+        f.write("")
 
     lines = [
         "@echo off",
         "chcp 65001 >nul",
-        "mode con: cols=120 lines=40",
+        "mode con: cols=160 lines=40",
         "color 0F",
     ]
     ollama_dir = os.environ.get("OLLAMA_BIN_DIR")
@@ -82,13 +80,25 @@ def main():
         hwnd = find_window(title)
         max_wait = int(os.environ.get("SHOT_WAIT", "240"))
         t0 = time.time()
-        while not os.path.exists(marker) and time.time() - t0 < max_wait:
+        while time.time() - t0 < max_wait:
+            try:
+                with open(marker, "r", encoding="utf-8") as f:
+                    if f.read().strip() == "done":
+                        break
+            except OSError:
+                pass
             time.sleep(1)
         time.sleep(2)
         if hwnd:
-            ctypes.windll.user32.ShowWindow(hwnd, SW_RESTORE)
-            ctypes.windll.user32.SetForegroundWindow(hwnd)
-            time.sleep(1.5)
+            user32 = ctypes.windll.user32
+            user32.ShowWindow(hwnd, SW_RESTORE)
+            user32.SetForegroundWindow(hwnd)
+            # pin the console to the top-left and keep it above other windows
+            user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND,
+                                           ctypes.c_int, ctypes.c_int,
+                                           ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+            user32.SetWindowPos(hwnd, wintypes.HWND(-1), 20, 20, 0, 0, 0x0001 | 0x0040)
+            time.sleep(2)
             box = window_rect(hwnd)
             ImageGrab.grab(bbox=box, all_screens=True).save(out)
             print("saved window crop", box, "->", out, flush=True)
